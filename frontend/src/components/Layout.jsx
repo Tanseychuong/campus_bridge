@@ -47,6 +47,7 @@ export function Layout() {
     const { user, flash, notify, applySession } = useSession();
     const [menuOpen, setMenuOpen] = useState(false);
     const menuRef = useRef(null);
+    const accountButtonRef = useRef(null);
     const location = useLocation();
     const navigate = useNavigate();
     const isHome = location.pathname === '/';
@@ -59,7 +60,19 @@ export function Layout() {
 
     // Close the account menu with Escape or a click outside it.
     useEffect(() => {
-        const onKey = (event) => event.key === 'Escape' && setMenuOpen(false);
+        if (!menuOpen) {
+            return;
+        }
+        function onKey(event) {
+            if (event.key !== 'Escape') {
+                return;
+            }
+            // Keep keyboard focus on a visible control when the menu closes.
+            if (menuRef.current?.contains(event.target)) {
+                accountButtonRef.current?.focus();
+            }
+            setMenuOpen(false);
+        }
         const onClick = (event) => menuRef.current && !menuRef.current.contains(event.target) && setMenuOpen(false);
         document.addEventListener('keydown', onKey);
         document.addEventListener('mousedown', onClick);
@@ -67,7 +80,7 @@ export function Layout() {
             document.removeEventListener('keydown', onKey);
             document.removeEventListener('mousedown', onClick);
         };
-    }, []);
+    }, [menuOpen]);
 
     function search(event) {
         event.preventDefault();
@@ -116,7 +129,7 @@ export function Layout() {
                     <div className="topbar-end">
                         {user ? (
                             <div className="account-menu" ref={menuRef}>
-                                <button className="avatar-button" type="button" aria-expanded={menuOpen} aria-controls="account-panel" onClick={() => setMenuOpen(!menuOpen)}>
+                                <button ref={accountButtonRef} className="avatar-button" type="button" aria-expanded={menuOpen} aria-controls="account-panel" onClick={() => setMenuOpen(!menuOpen)}>
                                     <InitialsAvatar name={user.name} size="small" src={user.avatar_url} />
                                     <span className="sr-only">Account menu for {user.name}</span>
                                 </button>
