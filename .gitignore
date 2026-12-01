@@ -27,3 +27,6 @@
 .idea/
 .DS_Store
 Thumbs.db
+
+# --- Adama ---
+/backend/storage/mail.log

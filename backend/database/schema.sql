@@ -35,6 +35,10 @@ DROP TABLE IF EXISTS organizations;
 DROP TABLE IF EXISTS interests;
 DROP TABLE IF EXISTS campuses;
 
+---Adama
+DROP TABLE IF EXISTS reminder_log;
+DROP TABLE IF EXISTS password_resets;
+
 -- The fixed list of interests students can choose (e.g. "research").
 CREATE TABLE interests (
     slug  VARCHAR(40)  NOT NULL PRIMARY KEY,
@@ -342,4 +346,28 @@ CREATE TABLE study_room_signals (
     FOREIGN KEY (to_user)   REFERENCES users (id) ON DELETE CASCADE,
     INDEX idx_study_room_signals_inbox (room_id, to_user, id),
     INDEX idx_study_room_signals_age (created_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+
+-- ---------------------------------------------------------------- email system
+
+CREATE TABLE password_resets (
+    id         INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+    user_id    INT UNSIGNED NOT NULL,
+    token_hash CHAR(64)     NOT NULL UNIQUE,
+    expires_at DATETIME     NOT NULL,
+    used_at    DATETIME     NULL COMMENT 'Set when the link is used, so it works only once',
+    created_at DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE,
+    INDEX idx_password_resets_user (user_id, created_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE reminder_log (
+    user_id        INT UNSIGNED NOT NULL,
+    opportunity_id INT UNSIGNED NOT NULL,
+    stage          ENUM('three-days','one-day') NOT NULL,
+    sent_at        DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (user_id, opportunity_id, stage),
+    FOREIGN KEY (user_id)        REFERENCES users (id)         ON DELETE CASCADE,
+    FOREIGN KEY (opportunity_id) REFERENCES opportunities (id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
