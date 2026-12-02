@@ -371,3 +371,22 @@ CREATE TABLE reminder_log (
     FOREIGN KEY (user_id)        REFERENCES users (id)         ON DELETE CASCADE,
     FOREIGN KEY (opportunity_id) REFERENCES opportunities (id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+CREATE TABLE event_registrations (
+    event_id INT UNSIGNED NOT NULL,
+    user_id INT UNSIGNED NOT NULL,
+    registered_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    PRIMARY KEY (event_id, user_id),
+
+    CONSTRAINT fk_event_registrations_event
+        FOREIGN KEY (event_id) REFERENCES events(id)
+        ON DELETE CASCADE,
+
+    CONSTRAINT fk_event_registrations_user
+        FOREIGN KEY (user_id) REFERENCES users(id)
+        ON DELETE CASCADE,
+
+    INDEX idx_event_registrations_user (user_id)
+) ENGINE=InnoDB
+  DEFAULT CHARSET=utf8mb4
+  COLLATE=utf8mb4_unicode_ci;

@@ -70,6 +70,7 @@ export function ToggleButton({ kind, id, title, isOn: initiallyOn, size = 'small
             aria-pressed={isOn}
             aria-label={accessiblePrefix + title}
             disabled={busy}
+            aria-busy={busy}
             onClick={handleClick}
         >
             {isOn ? onText : offText}
