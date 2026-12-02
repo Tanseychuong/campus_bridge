@@ -117,8 +117,8 @@ files are the PHP API in `backend/src/`.
 | Org rep: publish, reject, take down resources | ✅ | `pages/Manage.jsx`, `routes/manage.php`       |
 | Background privacy & copyright scanner    | ✅     | `backend/bin/scan-worker.php`, `resource_scan.php` |
 | Study rooms: focus rooms (shared Pomodoro timer, break-only chat and mics) and scheduled classes, with peer-to-peer video calls | ✅ | `frontend/src/study-rooms/`, `backend/src/study-rooms/` |
-| Deadline reminder emails                  | 📋     | Needs an email service                        |
-| Password reset by email                   | 📋     | Needs an email service                        |
+| Deadline reminder emails                  | ✅    | `backend/bin/reminder-worker.php`, `reminders.php`                        |
+| Password reset by email                   | ✅     | `pages/PasswordReset.jsx`, `routes/password.php`                      |
 | Event RSVP registration with capacity limits | ✅ | `pages/Details.jsx`, `routes/student.php`, `data/events.php` |
 
 ---
@@ -245,6 +245,34 @@ confirmation when a serious issue was found.
 Anyone can also create a new student account on the **Create account** page. Organization reps
 and admins are assigned in the database (`users.role` and `users.organization_id`).
 **Delete or change these demo accounts before any real use.**
+
+
+### Email: password reset and deadline reminders
+
+CampusBridge can send two kinds of email: password reset links and deadline reminders.
+
+**Password reset**
+
+1. On the sign-in page, the student clicks **Forgot your password?** and types their email.
+2. The server creates a long random code (a "token") and emails a link containing it.
+3. The student opens the link and types a new password.
+4. The server checks the code, changes the password, and the link stops working.
+
+The link works once and expires after 60 minutes. The server saves only a scrambled (hashed) copy of the code, so a leaked database cannot be used to reset anyone's password. The page gives the same answer for every email, so nobody can use it to find out who has an account.
+
+**Deadline reminders**
+
+A background worker (`backend/bin/reminder-worker.php`) checks the opportunities each student has saved. If a deadline is 3 days away or less, the student gets an email. A student with several closing deadlines gets one email listing all of them. The table `reminder_log` remembers what was already sent, so nobody receives the same reminder twice.
+
+- Docker: the worker runs by itself (the `reminders` service).
+- AMPPS: run `php backend/bin/reminder-worker.php --once`, or schedule it daily with Windows Task Scheduler.
+
+**Where emails go**
+
+By default, emails are not sent. They are written to `backend/storage/mail.log`, so no real person is emailed while developing. To send real emails, add a `mail` block (for example Gmail with an App password) to `backend/src/config.local.php`. This file is git-ignored, so the password is never pushed.
+
+**Main files:** `src/mail.php`, `src/emails.php`, `src/reminders.php`, `src/routes/password.php`, `bin/reminder-worker.php` and `frontend/src/pages/PasswordReset.jsx`.
+
 
 ---
 
@@ -805,8 +833,6 @@ The team is responsible for everything submitted. Each member should:
 ---
 
 ## 16. Known limitations
-
-- **No email features yet:** no password reset or deadline reminder emails.
 - **"I'm interested" is not a reservation:** capacity is shown but not enforced.
 - **Sample data only:** everything in `seed.sql` is fictional, and analytics describe that sample content.
 - **Recommendations are rule-based:** the weights were chosen by the team, not learned from data.

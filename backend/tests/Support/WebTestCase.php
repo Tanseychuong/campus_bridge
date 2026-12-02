@@ -40,6 +40,12 @@ abstract class WebTestCase extends TestCase
         @unlink($this->cookieFile);
     }
 
+        protected static function mailLogPath(): string
+    {
+        return sys_get_temp_dir() . '/campusbridge_test_mail.log';
+        }
+
+
     private static function databaseSettings(): array
     {
         return [
@@ -77,6 +83,9 @@ abstract class WebTestCase extends TestCase
             'DB_HOST' => $db['host'], 'DB_PORT' => $db['port'], 'DB_NAME' => $db['name'],
             'DB_USER' => $db['user'], 'DB_PASSWORD' => $db['password'], 'APP_DEBUG' => '1',
             'UPLOAD_DIR' => sys_get_temp_dir() . '/campusbridge_test_uploads', // keep test uploads out of the project
+
+            //Adama
+            'MAIL_LOG_FILE' => self::mailLogPath(),
         ]);
         $public = realpath(__DIR__ . '/../../public');
         $command = [PHP_BINARY, '-S', '127.0.0.1:' . self::PORT, '-t', $public, $public . DIRECTORY_SEPARATOR . 'index.php'];

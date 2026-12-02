@@ -15,6 +15,10 @@ require __DIR__ . '/../src/bootstrap.php';
 require __DIR__ . '/../src/http/router.php';
 
 require __DIR__ . '/../src/routes/account.php';
+
+//Adama
+require __DIR__ . '/../src/routes/password.php';
+
 require __DIR__ . '/../src/routes/catalogue.php';
 require __DIR__ . '/../src/routes/student.php';
 require __DIR__ . '/../src/routes/resources.php';

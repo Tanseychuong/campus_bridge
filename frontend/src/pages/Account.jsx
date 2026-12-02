@@ -63,6 +63,10 @@ export function Login() {
                     <button className="button button-primary" type="submit" disabled={busy}>Sign in</button>
                 </form>
 
+
+                <p className="muted small"><Link to="/forgot-password">Forgot your password?</Link></p>
+
+
                 <p className="muted small">No account yet? <Link to="/register">Create one</Link>.</p>
                 <Notice title="Demo accounts (sample data only)">
                     student@example.org, rep@example.org, campus@example.org (campus rep) or admin@example.org — password <code>CampusBridge2026!</code>. These exist

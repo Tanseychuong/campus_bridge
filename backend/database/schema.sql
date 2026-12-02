@@ -17,6 +17,8 @@ SET NAMES utf8mb4;
 SET time_zone = '+00:00';
 
 DROP TABLE IF EXISTS event_registrations;
+DROP TABLE IF EXISTS reminder_log;
+DROP TABLE IF EXISTS password_resets;
 DROP TABLE IF EXISTS study_room_signals;
 DROP TABLE IF EXISTS study_room_messages;
 DROP TABLE IF EXISTS study_room_members;
@@ -345,6 +347,29 @@ CREATE TABLE study_room_signals (
     INDEX idx_study_room_signals_age (created_at)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+
+-- ---------------------------------------------------------------- email system
+
+CREATE TABLE password_resets (
+    id         INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+    user_id    INT UNSIGNED NOT NULL,
+    token_hash CHAR(64)     NOT NULL UNIQUE,
+    expires_at DATETIME     NOT NULL,
+    used_at    DATETIME     NULL COMMENT 'Set when the link is used, so it works only once',
+    created_at DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE,
+    INDEX idx_password_resets_user (user_id, created_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE reminder_log (
+    user_id        INT UNSIGNED NOT NULL,
+    opportunity_id INT UNSIGNED NOT NULL,
+    stage          ENUM('three-days','one-day') NOT NULL,
+    sent_at        DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (user_id, opportunity_id, stage),
+    FOREIGN KEY (user_id)        REFERENCES users (id)         ON DELETE CASCADE,
+    FOREIGN KEY (opportunity_id) REFERENCES opportunities (id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 CREATE TABLE event_registrations (
     event_id INT UNSIGNED NOT NULL,
     user_id INT UNSIGNED NOT NULL,

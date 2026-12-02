@@ -21,6 +21,9 @@ import { Calendar, Dashboard, Preferences, Saved } from './pages/Student.jsx';
 import { StudyRoom } from './study-rooms/StudyRoom.jsx';
 import { StudyRooms } from './study-rooms/StudyRooms.jsx';
 
+//Adama
+import { ForgotPassword, ResetPassword } from './pages/PasswordReset.jsx';
+
 export function App() {
     const { meta, loadError } = useSession();
 
@@ -51,6 +54,13 @@ export function App() {
                 <Route path="rooms/:id" element={<StudyRoom />} />
                 <Route path="login" element={<Login />} />
                 <Route path="register" element={<Register />} />
+
+    
+                <Route path="forgot-password" element={<ForgotPassword />} />
+                <Route path="reset-password" element={<ResetPassword />} />
+
+
+
                 <Route path="dashboard" element={<Dashboard />} />
                 <Route path="saved" element={<Saved />} />
                 <Route path="calendar" element={<Calendar />} />

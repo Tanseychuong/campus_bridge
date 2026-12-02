@@ -27,6 +27,12 @@ require_once __DIR__ . '/ics.php';
 require_once __DIR__ . '/moderation.php';
 require_once __DIR__ . '/analytics.php';
 require_once __DIR__ . '/validation.php';
+
+//Adama
+require_once __DIR__ . '/mail.php';
+require_once __DIR__ . '/emails.php';
+require_once __DIR__ . '/reminders.php';
+
 require_once __DIR__ . '/data/interests.php';
 require_once __DIR__ . '/data/campuses.php';
 require_once __DIR__ . '/data/resources.php';
@@ -35,6 +41,12 @@ require_once __DIR__ . '/data/organizations.php';
 require_once __DIR__ . '/data/opportunities.php';
 require_once __DIR__ . '/data/events.php';
 require_once __DIR__ . '/data/users.php';
+
+//Adama
+require_once __DIR__ . '/data/password_resets.php';
+require_once __DIR__ . '/data/reminders.php';
+//
+
 require_once __DIR__ . '/study-rooms/data.php';
 require_once __DIR__ . '/http/responses.php';
 require_once __DIR__ . '/http/present.php';

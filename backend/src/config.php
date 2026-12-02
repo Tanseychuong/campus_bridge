@@ -26,6 +26,19 @@ $settings = [
         'password' => 'mysql',
     ],
     'debug' => false, // show detailed error messages? Only while developing.
+
+    'app_url' => 'http://localhost:5173',   // links in emails start with this
+'mail' => [
+    'driver'     => 'log',              // 'log' or 'smtp'
+    'from_email' => 'no-reply@campusbridge.local',
+    'from_name'  => 'CampusBridge',
+    'host'       => '',
+    'port'       => 587,
+    'encryption' => 'tls',              // 'tls' (587), 'ssl' (465) or 'none'
+    'username'   => '',
+    'password'   => '',
+    'log_file'   => dirname(__DIR__) . '/storage/mail.log',
+],
     // Uploaded resources live OUTSIDE public/, so they can only be downloaded through GET /api/resources/{id}/download.
     'upload_dir' => dirname(__DIR__) . '/storage/uploads',
     // Study room video calls: servers that help two browsers find a way to connect (WebRTC).
@@ -53,6 +66,23 @@ foreach ($environment as $variable => $key) {
         $settings['db'][$key] = $value;
     }
 }
+
+//Adama
+$mailEnvironment = [
+    'MAIL_DRIVER' => 'driver', 'MAIL_FROM' => 'from_email', 'MAIL_HOST' => 'host', 'MAIL_PORT' => 'port',
+    'MAIL_ENCRYPTION' => 'encryption', 'MAIL_USERNAME' => 'username', 'MAIL_PASSWORD' => 'password', 'MAIL_LOG_FILE' => 'log_file',
+];
+foreach ($mailEnvironment as $variable => $key) {
+    $value = getenv($variable);
+    if ($value !== false) {
+        $settings['mail'][$key] = $value;
+    }
+}
+if (getenv('APP_URL') !== false) {
+    $settings['app_url'] = getenv('APP_URL');
+}
+//
+
 if (getenv('UPLOAD_DIR') !== false) {
     $settings['upload_dir'] = getenv('UPLOAD_DIR');
 }

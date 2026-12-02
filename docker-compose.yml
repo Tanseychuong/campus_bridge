@@ -40,6 +40,7 @@ services:
       DB_USER: root
       DB_PASSWORD: campusbridge-dev
       APP_DEBUG: "1"
+      APP_URL: http://localhost:8080
     volumes:
       # The backend code is shared with the container, so edits apply on the next request.
       - ./backend:/var/www/html
@@ -62,6 +63,27 @@ services:
       DB_NAME: campus_bridge
       DB_USER: root
       DB_PASSWORD: campusbridge-dev
+    volumes:
+      - ./backend:/var/www/html
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
+  reminders:
+    build:
+      context: ./backend
+      dockerfile: docker/Dockerfile
+    command: ["php", "bin/reminder-worker.php"]
+    working_dir: /var/www/html
+    user: www-data
+    environment:
+      DB_HOST: db
+      DB_PORT: "3306"
+      DB_NAME: campus_bridge
+      DB_USER: root
+      DB_PASSWORD: campusbridge-dev
+      APP_URL: http://localhost:8080
     volumes:
       - ./backend:/var/www/html
     depends_on:
