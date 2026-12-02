@@ -82,10 +82,6 @@ main {
     padding-bottom: 4rem;
 }
 
-main:focus {
-    outline: none;
-}
-
 h1,
 h2,
 h3 {
@@ -1212,9 +1208,9 @@ button.link:hover {
     align-items: center;
     gap: 0.2rem;
     margin: 0.1rem 0 0;
-    font-size: 0.66rem;
+    font-size: 0.75rem;
     line-height: 1.2;
-    color: var(--faint);
+    color: var(--muted);
     letter-spacing: 0.01em;
 }
 
@@ -1537,7 +1533,8 @@ textarea {
 
 input::placeholder,
 textarea::placeholder {
-    color: var(--faint);
+    color: var(--muted);
+    opacity: 1;
 }
 
 textarea {
@@ -2098,7 +2095,7 @@ button.tab {
 }
 
 .fact-value {
-    font-size: 0.60rem;
+    font-size: 0.75rem;
     font-weight: 400;
     color: var(--ink);
     white-space: nowrap;

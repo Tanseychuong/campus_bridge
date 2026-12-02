@@ -171,6 +171,7 @@ function get_student_profile(int $userId): array
         'followed'              => $ids('SELECT organization_id AS id FROM follows WHERE user_id = ?'),
         'saved_opportunity_ids' => $ids('SELECT opportunity_id AS id FROM saved_opportunities WHERE user_id = ?'),
         'saved_event_ids'       => $ids('SELECT event_id AS id FROM saved_events WHERE user_id = ?'),
+        'registered_event_ids' => $ids('SELECT event_id AS id FROM event_registrations WHERE user_id = ?'),
     ];
 }
 

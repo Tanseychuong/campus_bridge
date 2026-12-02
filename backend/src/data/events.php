@@ -111,3 +111,91 @@ function set_event_status(int $id, string $status, ?string $note): void
 {
     execute('UPDATE events SET status = ?, review_note = ? WHERE id = ?', [$status, $note, $id]);
 }
+
+/** Number of students registered for an event. */
+function count_event_registrations(int $eventId): int
+{
+    $row = fetch_one(
+        'SELECT COUNT(*) AS total FROM event_registrations WHERE event_id = ?',
+        [$eventId]
+    );
+
+    return (int) $row['total'];
+}
+
+/** Whether a student has registered for an event. */
+function has_event_registration(int $eventId, int $userId): bool
+{
+    return fetch_one(
+        'SELECT event_id FROM event_registrations WHERE event_id = ? AND user_id = ?',
+        [$eventId, $userId]
+    ) !== null;
+}
+
+/**
+ * Register a student for an event.
+ * Returns false if the event is already full.
+ */
+function register_for_event(int $eventId, int $userId): bool
+{
+    db()->beginTransaction();
+
+    try {
+        // Lock the event row so simultaneous registrations cannot exceed capacity.
+        $event = fetch_one(
+            'SELECT capacity, registration, ends_at
+             FROM events
+             WHERE id = ?
+             FOR UPDATE',
+            [$eventId]
+        );
+
+        if ($event === null) {
+            abort(404, 'Event not found.');
+        }
+
+        if ($event['registration'] !== 'rsvp') {
+            abort(400, 'This event does not require registration.');
+        }
+
+        if (timestamp_of($event['ends_at']) <= now_on_campus()->getTimestamp()) {
+            abort(400, 'Registration for this event has closed.');
+        }
+
+        $alreadyRegistered = has_event_registration($eventId, $userId);
+
+        if ($alreadyRegistered) {
+            db()->commit();
+            return true;
+        }
+
+        $count = count_event_registrations($eventId);
+
+        if ($event['capacity'] !== null && $count >= (int) $event['capacity']) {
+            db()->commit();
+            return false;
+        }
+
+        execute(
+            'INSERT INTO event_registrations (event_id, user_id) VALUES (?, ?)',
+            [$eventId, $userId]
+        );
+
+        db()->commit();
+        return true;
+    } catch (Throwable $error) {
+        if (db()->inTransaction()) {
+            db()->rollBack();
+        }
+        throw $error;
+    }
+}
+
+/** Cancel a student's registration for an event. */
+function cancel_event_registration(int $eventId, int $userId): bool
+{
+    return execute(
+        'DELETE FROM event_registrations WHERE event_id = ? AND user_id = ?',
+        [$eventId, $userId]
+    ) > 0;
+}
