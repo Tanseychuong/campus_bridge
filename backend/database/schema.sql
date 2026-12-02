@@ -16,6 +16,8 @@
 SET NAMES utf8mb4;
 SET time_zone = '+00:00';
 
+DROP TABLE IF EXISTS reminder_log;
+DROP TABLE IF EXISTS password_resets;
 DROP TABLE IF EXISTS study_room_signals;
 DROP TABLE IF EXISTS study_room_messages;
 DROP TABLE IF EXISTS study_room_members;
@@ -34,10 +36,6 @@ DROP TABLE IF EXISTS users;
 DROP TABLE IF EXISTS organizations;
 DROP TABLE IF EXISTS interests;
 DROP TABLE IF EXISTS campuses;
-
----Adama
-DROP TABLE IF EXISTS reminder_log;
-DROP TABLE IF EXISTS password_resets;
 
 -- The fixed list of interests students can choose (e.g. "research").
 CREATE TABLE interests (
