@@ -5,10 +5,60 @@ import { Link, useParams } from 'react-router-dom';
 import { EventCard, OpportunityCard, ToggleButton } from '../components/cards.jsx';
 import { ApiView, Badge, DeadlineBadge, EmptyState, InterestBadges, Notice, OrgAvatar } from '../components/ui.jsx';
 import { useApi, useTitle } from '../hooks.js';
+import { useState } from 'react';
+import { api } from '../api.js';
 
 /** Text with its line breaks kept (see .prose-lines in app.css). */
 function Prose({ text }) {
     return <p className="prose prose-lines">{text}</p>;
+}
+
+function EventRegistrationButton({ event }) {
+    const [isRegistered, setIsRegistered] = useState(event.is_registered);
+    const [busy, setBusy] = useState(false);
+    const [error, setError] = useState('');
+    const [message, setMessage] = useState('');
+
+    async function handleRegistration() {
+        setBusy(true);
+        setError('');
+        setMessage('');
+
+        try {
+            const path = `/api/events/${event.id}/register`;
+
+            const response = isRegistered
+                ? await api.delete(path)
+                : await api.post(path);
+
+            setIsRegistered(response.is_registered);
+            setMessage(response.message);
+        } catch (err) {
+            setError(err.message);
+        } finally {
+            setBusy(false);
+        }
+    }
+
+    return (
+        <div className="stack">
+            <button
+                type="button"
+                className={`button ${isRegistered ? 'button-secondary' : 'button-primary'}`}
+                onClick={handleRegistration}
+                disabled={busy || event.has_ended}
+            >
+                {busy
+                    ? 'Please wait...'
+                    : isRegistered
+                        ? 'Cancel registration'
+                        : 'Register for event'}
+            </button>
+
+            {error && <p className="small" role="alert">{error}</p>}
+            {message && <p className="small" role="status">{message}</p>}
+        </div>
+    );
 }
 
 export function OpportunityPage() {
@@ -132,7 +182,15 @@ export function EventPage() {
                                     <div><dt>Registration</dt><dd>{e.registration === 'rsvp' ? 'RSVP required' : 'Open entry — just turn up'}</dd></div>
                                     <div><dt>Contact</dt><dd className="break-all">{e.contact}</dd></div>
                                 </dl>
-                                {!e.has_ended && <ToggleButton kind="event" id={e.id} title={e.title} isOn={e.is_saved} size="medium" />}
+                                {!e.has_ended && (
+                                    <div className="stack">
+                                        <ToggleButton kind="event" id={e.id} title={e.title} isOn={e.is_saved} size="medium" />
+
+                                        {e.registration === 'rsvp' && (
+                                            <EventRegistrationButton event={e} />
+                                        )}
+                                    </div>
+                                )}
                             </div>
                             <Notice>
                                 “I’m interested” adds the event to <Link to="/calendar">your calendar</Link>. It is <strong>not</strong> a reservation —{' '}

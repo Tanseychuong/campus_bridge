@@ -80,6 +80,7 @@ function present_event(array $e, DateTimeImmutable $now, array $profile): array
         'interests'         => present_interests($e['interests']),
         'has_ended'         => timestamp_of($e['ends_at']) <= $now->getTimestamp(),
         'is_saved'          => in_array((int) $e['id'], $profile['saved_event_ids'], true),
+        'is_registered'     => in_array((int) $e['id'], $profile['registered_event_ids'] ?? [], true),
     ];
 }
 

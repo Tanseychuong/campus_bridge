@@ -43,6 +43,52 @@ route('POST', '/api/toggle', function (): array {
     ];
 });
 
+/** POST /api/events/{id}/register — register the signed-in student. */
+route('POST', '/api/events/{id}/register', function (array $params): array {
+    $user = require_role('student');
+
+    $event = find_event((int) $params['id']);
+    if ($event === null) {
+        abort(404, 'This event does not exist or is not available on your campus.');
+    }
+
+    if ($event['registration'] !== 'rsvp') {
+        abort(400, 'This event does not require registration.');
+    }
+
+    $registered = register_for_event((int) $event['id'], (int) $user['id']);
+
+    if (!$registered) {
+        abort(409, 'Sorry, this event is full.');
+    }
+
+    return [
+        'is_registered' => true,
+        'registered_count' => count_event_registrations((int) $event['id']),
+        'message' => 'You have successfully registered for ' . $event['title'] . '.',
+    ];
+});
+
+/** DELETE /api/events/{id}/register — cancel the signed-in student's registration. */
+route('DELETE', '/api/events/{id}/register', function (array $params): array {
+    $user = require_role('student');
+
+    $event = find_event((int) $params['id']);
+    if ($event === null) {
+        abort(404, 'This event does not exist or is not available on your campus.');
+    }
+
+    $cancelled = cancel_event_registration((int) $event['id'], (int) $user['id']);
+
+    return [
+        'is_registered' => false,
+        'registered_count' => count_event_registrations((int) $event['id']),
+        'message' => $cancelled
+            ? 'Your registration has been cancelled.'
+            : 'You were not registered for this event.',
+    ];
+});
+
 /** GET /api/dashboard — recommendations, deadlines, calendar events with clashes, followed organizations. */
 route('GET', '/api/dashboard', function (): array {
     $user = require_login();
