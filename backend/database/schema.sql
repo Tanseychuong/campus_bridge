@@ -16,6 +16,7 @@
 SET NAMES utf8mb4;
 SET time_zone = '+00:00';
 
+DROP TABLE IF EXISTS event_registrations;
 DROP TABLE IF EXISTS study_room_signals;
 DROP TABLE IF EXISTS study_room_messages;
 DROP TABLE IF EXISTS study_room_members;

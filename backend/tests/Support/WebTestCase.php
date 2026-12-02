@@ -190,11 +190,19 @@ abstract class WebTestCase extends TestCase
         $this->post('api/logout');
     }
 
+    /** A direct connection to the test database, for setting up states the API cannot create (a full or past event). */
+    protected function database(): PDO
+    {
+        $db = self::databaseSettings();
+        return new PDO("mysql:host={$db['host']};port={$db['port']};dbname={$db['name']};charset=utf8mb4", $db['user'], $db['password'], [
+            PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+        ]);
+    }
+
     /** Database id of a seeded item, looked up by title, organization name or user email (seed ids are stable but names read better in tests). */
     protected function idOf(string $table, string $title): int
     {
-        $db = self::databaseSettings();
-        $pdo = new PDO("mysql:host={$db['host']};port={$db['port']};dbname={$db['name']}", $db['user'], $db['password']);
+        $pdo = $this->database();
         $column = ['organizations' => 'name', 'users' => 'email'][$table] ?? 'title';
         $statement = $pdo->prepare("SELECT id FROM $table WHERE $column = ?");
         $statement->execute([$title]);
