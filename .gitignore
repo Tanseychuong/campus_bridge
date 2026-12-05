@@ -28,5 +28,7 @@
 .DS_Store
 Thumbs.db
 
-# --- Adama ---
+# Emails written to a file during development
 /backend/storage/mail.log
+# Local tool settings
+.claude/
